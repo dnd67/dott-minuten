@@ -367,6 +367,10 @@ test("Live-Fahrt-Metriken und iPhone-Kurzbefehl-URL für Dynamic Island werden k
   assert.equal(url.searchParams.get("name"), "Minutenclub Live");
   assert.equal(url.searchParams.get("input"), "text");
   assert.equal(url.searchParams.get("text"), JSON.stringify(payload));
+  const vellure = new URL(buildStartLiveActivityUrl(payload, "vellure"));
+  assert.equal(vellure.searchParams.get("name"), "Minutenclub Vellure");
+  assert.equal(vellure.searchParams.get("input"), "text");
+  assert.equal(vellure.searchParams.get("text"), payload.summary);
   assert.equal(
     buildStartLiveActivityUrl(payload, "native"),
     "shortcuts://run-shortcut?name=Minutenclub%20Live",

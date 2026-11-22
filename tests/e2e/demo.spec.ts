@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect, type Page } from "@playwright/test";
 import { DEMO_USER, demoSnapshot } from "../../lib/demo";
 import type { Snapshot } from "../../lib/domain";
@@ -481,7 +482,9 @@ test("iPhone-Abmessungen: alle Seiten bedienbar, keine Admin-/Dev-Steuerung, Dia
     name: "Dynamic Island & Sperrbildschirm",
   });
   await expect(
-    islandGuide.getByRole("link", { name: "Minutenclub Live herunterladen" }),
+    islandGuide.getByRole("link", {
+      name: "Minutenclub Vellure herunterladen",
+    }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(islandGuide).toHaveCount(0);
@@ -589,6 +592,17 @@ test("Onboarding, Hell/Dunkel-Modus, Feedback-Vorschau, eigenes Passwort und Dot
       name: "Live auf Dynamic Island & Sperrbildschirm",
     }),
   ).toBeVisible();
+  await page
+    .getByText("Vellure-Kurzbefehl einrichten", { exact: true })
+    .click();
+  const [tourDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page
+      .getByRole("link", { name: "Minutenclub Vellure herunterladen" })
+      .click(),
+  ]);
+  expect(tourDownload.suggestedFilename()).toBe("Minutenclub Vellure.shortcut");
+  await expect(page.getByRole("link", { name: "Start testen" })).toBeVisible();
   await expect(page.locator(".ob-island-clock")).toHaveText(/\d{2}:\d{2}/);
   await page.getByRole("button", { name: "Kompakt", exact: true }).click();
   await expect(page.locator(".ob-island-capsule")).toHaveClass(/compact/);
@@ -842,45 +856,57 @@ test("Gemeinsame Fahrt auf dem gleichen Scooter während aktiver Fahrt auswähle
     name: "Dynamic Island & Sperrbildschirm",
   });
   const startTest = islandGuide.getByRole("link", { name: "Start testen" });
-  await expect(startTest).toHaveAttribute("href", nativeUrl);
-  const downloadStart = islandGuide.getByRole("link", {
-    name: "Minutenclub Live herunterladen",
+  const downloadVellure = islandGuide.getByRole("link", {
+    name: "Minutenclub Vellure herunterladen",
   });
-  await expect(downloadStart).toHaveAttribute(
+  await expect(downloadVellure).toHaveAttribute(
     "href",
-    "/shortcuts/Minutenclub%20Live.shortcut",
+    "/shortcuts/Minutenclub%20Vellure.shortcut",
   );
-  await expect(
-    islandGuide.getByRole("link", { name: "Minutenclub Stopp herunterladen" }),
-  ).toHaveAttribute("href", "/shortcuts/Minutenclub%20Stopp.shortcut");
-  await expect(
-    islandGuide.getByText("In Kurzbefehle importieren."),
-  ).toBeVisible();
-  await islandGuide
-    .getByRole("button", { name: "Mit Fahrtdaten · Vellure" })
-    .click();
   await expect(
     islandGuide.getByRole("link", { name: "Vellure im Schweizer App Store" }),
   ).toHaveAttribute("href", "https://apps.apple.com/ch/app/id6806074181");
-  await expect(islandGuide.getByText("summary", { exact: true })).toBeVisible();
-  await expect(downloadStart).toBeVisible();
-  const richUrl = await startTest.getAttribute("href");
-  expect(richUrl).toMatch(/&input=text&text=/);
-  await islandGuide.getByRole("button", { name: "Schliessen" }).click();
-  await expect(launch).toHaveAttribute("href", richUrl!);
+  const testUrl = new URL((await startTest.getAttribute("href"))!);
+  expect(testUrl.searchParams.get("name")).toBe("Minutenclub Vellure");
+  expect(testUrl.searchParams.get("text")).toContain("Dott · Oskar & Max");
 
-  await page.reload();
-  await expect(launch).toHaveAttribute("href", richUrl!);
-
-  await setup.click();
-  await expect(downloadStart).toBeVisible();
+  await islandGuide.evaluate((dialog) =>
+    dialog.setAttribute("data-before-download", "true"),
+  );
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    downloadStart.click(),
+    downloadVellure.click(),
   ]);
-  expect(download.suggestedFilename()).toBe("Minutenclub Live.shortcut");
+  expect(download.suggestedFilename()).toBe("Minutenclub Vellure.shortcut");
   expect(await download.failure()).toBeNull();
-  await expect(startTest).toHaveAttribute("href", nativeUrl);
+  const bytes = await readFile((await download.path())!);
+  expect(bytes.subarray(0, 4).toString()).toBe("AEA1");
+  await expect(islandGuide).toHaveAttribute("data-before-download", "true");
+  await expect(startTest).toBeVisible();
+  await islandGuide.getByRole("button", { name: "Schliessen" }).click();
+  const vellureLaunch =
+    /^shortcuts:\/\/run-shortcut\?name=Minutenclub%20Vellure&input=text&text=Dott%20/;
+  await expect(launch).toHaveAttribute("href", vellureLaunch);
+  await page.reload();
+  await expect(launch).toHaveAttribute("href", vellureLaunch);
+
+  await setup.click();
+  await islandGuide
+    .getByText("Stoppuhr ohne Vellure (ab iOS 18)", { exact: true })
+    .click();
+  await expect(
+    islandGuide.getByRole("link", { name: "Stoppuhr testen" }),
+  ).toHaveAttribute("href", nativeUrl);
+  await expect(
+    islandGuide.getByRole("link", { name: "Minutenclub Stopp herunterladen" }),
+  ).toHaveAttribute("href", "/shortcuts/Minutenclub%20Stopp.shortcut");
+  const [stopwatch] = await Promise.all([
+    page.waitForEvent("download"),
+    islandGuide
+      .getByRole("link", { name: "Minutenclub Live herunterladen" })
+      .click(),
+  ]);
+  expect(stopwatch.suggestedFilename()).toBe("Minutenclub Live.shortcut");
   await islandGuide.getByRole("button", { name: "Schliessen" }).click();
   await expect(launch).toHaveAttribute("href", nativeUrl);
 

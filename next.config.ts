@@ -41,6 +41,13 @@ const config: NextConfig = {
   async headers() {
     return [
       {
+        source: "/shortcuts/:filename",
+        headers: [
+          { key: "Content-Disposition", value: "attachment" },
+          { key: "Content-Type", value: "application/octet-stream" },
+        ],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

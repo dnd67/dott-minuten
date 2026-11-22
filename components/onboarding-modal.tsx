@@ -18,6 +18,8 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { VellureSetup } from "./vellure-setup";
+import { saveLiveActivityMode } from "@/lib/live-activity";
 import { ThemeSegmented } from "./theme-toggle";
 
 const ONBOARDING_KEY = "minutenclub-onboarding-done-v2";
@@ -95,6 +97,7 @@ type Props = {
   onClose: () => void;
   onStartUnlock?: () => void;
   onOpenIslandGuide?: () => void;
+  onSelectVellure?: () => void;
 };
 
 export function OnboardingModal({
@@ -104,6 +107,7 @@ export function OnboardingModal({
   onClose,
   onStartUnlock,
   onOpenIslandGuide,
+  onSelectVellure = () => saveLiveActivityMode("vellure"),
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
@@ -506,6 +510,13 @@ export function OnboardingModal({
                 Live-Aktivität für den Sperrbildschirm und die Dynamic Island
                 starten.
               </p>
+              <details>
+                <summary>Vellure-Kurzbefehl einrichten</summary>
+                <VellureSetup
+                  summary={`Dott · ${leadName} & Max (÷2) – Start: Zürich HB · ${demoRemaining} Min. übrig`}
+                  onSelect={onSelectVellure}
+                />
+              </details>
 
               <div className="ob-island-stage">
                 <div className="ob-phone-bezel">

@@ -236,6 +236,11 @@ export function Dashboard(p: Props) {
   const [activeUnlock, setActiveUnlock] = useState<ActiveUnlock | null>(null);
   const [nowTick, setNowTick] = useState(() => Date.now());
 
+  function changeLiveActivityMode(mode: LiveActivityMode) {
+    setLiveActivityMode(mode);
+    saveLiveActivityMode(mode);
+  }
+
   useEffect(() => {
     setTourBannerHidden(isOnboardingDone());
     setAutoShortcut(loadAutoShortcutEnabled());
@@ -1240,7 +1245,7 @@ export function Dashboard(p: Props) {
                         liveActivityMode,
                       )}
                       className="button secondary compact-btn"
-                      title="Startet deinen iPhone-Kurzbefehl «Minutenclub Live» für Dynamic Island & Sperrbildschirm"
+                      title="Startet deinen ausgewählten iPhone-Kurzbefehl für Dynamic Island & Sperrbildschirm"
                     >
                       <Smartphone size={15} /> Dynamic Island
                     </a>
@@ -2024,12 +2029,14 @@ export function Dashboard(p: Props) {
                     >
                       <Smartphone size={15} /> Einrichten
                     </button>
-                    <a
-                      href={buildStopLiveActivityUrl()}
-                      className="button ghost compact-btn"
-                    >
-                      Live-Anzeige stoppen
-                    </a>
+                    {liveActivityMode !== "vellure" && (
+                      <a
+                        href={buildStopLiveActivityUrl()}
+                        className="button ghost compact-btn"
+                      >
+                        Live-Anzeige stoppen
+                      </a>
+                    )}
                   </div>
                 </div>
                 <div className="preference-row">
@@ -2282,6 +2289,7 @@ export function Dashboard(p: Props) {
                 }
               : undefined
           }
+          onSelectVellure={() => changeLiveActivityMode("vellure")}
           onOpenIslandGuide={() => setIslandGuideOpen({ motion: true })}
         />
       )}
@@ -2306,10 +2314,7 @@ export function Dashboard(p: Props) {
           motion={islandGuideOpen.motion}
           samplePayload={livePayload}
           mode={liveActivityMode}
-          onChangeMode={(mode) => {
-            setLiveActivityMode(mode);
-            saveLiveActivityMode(mode);
-          }}
+          onChangeMode={changeLiveActivityMode}
           autoShortcut={autoShortcut}
           onToggleAutoShortcut={(next) => {
             setAutoShortcut(next);

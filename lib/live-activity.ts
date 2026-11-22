@@ -1,9 +1,10 @@
 export const SHORTCUT_NAME_START = "Minutenclub Live";
 export const SHORTCUT_NAME_STOP = "Minutenclub Stopp";
+export const SHORTCUT_NAME_VELLURE = "Minutenclub Vellure";
 const SHORTCUT_MODE_KEY = "minutenclub-shortcut-mode-v1";
 const AUTO_SHORTCUT_KEY = "minutenclub-auto-shortcut-v1";
 
-export type LiveActivityMode = "native" | "rich";
+export type LiveActivityMode = "native" | "rich" | "vellure";
 
 export type LiveRidePayload = {
   title: string;
@@ -103,6 +104,9 @@ export function buildStartLiveActivityUrl(
   payload: LiveRidePayload,
   mode: LiveActivityMode = "rich",
 ): string {
+  if (mode === "vellure") {
+    return buildShortcutRunUrl(SHORTCUT_NAME_VELLURE, payload.summary);
+  }
   return buildShortcutRunUrl(
     SHORTCUT_NAME_START,
     mode === "rich" ? JSON.stringify(payload) : undefined,
@@ -111,9 +115,8 @@ export function buildStartLiveActivityUrl(
 
 export function loadLiveActivityMode(): LiveActivityMode {
   try {
-    return localStorage.getItem(SHORTCUT_MODE_KEY) === "rich"
-      ? "rich"
-      : "native";
+    const saved = localStorage.getItem(SHORTCUT_MODE_KEY);
+    return saved === "vellure" || saved === "rich" ? saved : "native";
   } catch {
     return "native";
   }

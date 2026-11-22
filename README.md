@@ -39,12 +39,9 @@ Beispiel einer Aufladung: 600 Minuten kosten CHF 90.00. Oskar zahlt CHF 30.00, A
 
 ## iPhone-Kurzbefehle herunterladen
 
-- [Minutenclub Live herunterladen](https://dott-minuten.vercel.app/shortcuts/Minutenclub%20Live.shortcut) startet die iOS-Stoppuhr.
-- [Minutenclub Stopp herunterladen](https://dott-minuten.vercel.app/shortcuts/Minutenclub%20Stopp.shortcut) hält die Stoppuhr an.
+Öffne **Einstellungen → Dynamic Island & Sperrbildschirm → Einrichten**. Installiere [Vellure](https://apps.apple.com/ch/app/id6806074181) (gratis, ab iOS 17) und lade [Minutenclub Vellure](https://dott-minuten.vercel.app/shortcuts/Minutenclub%20Vellure.shortcut). Öffne die Datei in «Downloads», bestätige «Kurzbefehl hinzufügen» und wechsle zur bereits geöffneten Anleitung zurück. **Start testen** übergibt die Fahrtzusammenfassung an Vellure und fordert die Live-Aktivität an.
 
-Öffne die Downloads auf dem iPhone in «Dateien» und füge sie in «Kurzbefehle» hinzu. Behalte die Namen **Minutenclub Live** und **Minutenclub Stopp** bei. Wähle danach in Dott-Minuten **Einstellungen → Dynamic Island & Sperrbildschirm → Einrichten → Stoppuhr** und tippe auf **Start testen**. Für die Live-Anzeige brauchst du iOS 18 oder neuer.
-
-Für Fahrtdaten als Notiz wähle im selben Dialog **Mit Fahrtdaten · Vellure**. Die Anleitung zeigt, wie **Minutenclub Live** die Fahrtzusammenfassung aus dem Feld `summary` als Notiz auf dem Sperrbildschirm und auf kompatiblen iPhones in der Dynamic Island anzeigt. Vellure ist gratis und benötigt iOS 17 oder neuer. [Vellure im Schweizer App Store](https://apps.apple.com/ch/app/id6806074181)
+Für die reine Stoppuhr ab iOS 18 findest du in derselben Anleitung unter **Stoppuhr ohne Vellure** die Dateien [Minutenclub Live](https://dott-minuten.vercel.app/shortcuts/Minutenclub%20Live.shortcut) und [Minutenclub Stopp](https://dott-minuten.vercel.app/shortcuts/Minutenclub%20Stopp.shortcut).
 
 ## Lokal starten
 
